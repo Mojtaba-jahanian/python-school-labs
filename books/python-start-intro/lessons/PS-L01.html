@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Start — PS-L01</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial;margin:0}
+header{padding:14px 16px;border-bottom:1px solid #e5e7eb}
+main{padding:16px;max-width:980px;margin:0 auto}
+textarea{width:100%;min-height:240px;font-family:Consolas,monospace;font-size:14px;line-height:1.35}
+pre{background:#0b1020;color:#e5e7eb;padding:12px;border-radius:10px;min-height:120px;white-space:pre-wrap}
+button{padding:10px 12px;border-radius:10px;border:1px solid #e5e7eb;background:#2563eb;color:#fff;cursor:pointer;font-weight:600}
+button:disabled{opacity:.6;cursor:not-allowed}
+small{color:#6b7280}
+a{color:#2563eb;text-decoration:none}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+@media (max-width: 900px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid #e5e7eb;border-radius:14px;padding:12px}
+</style>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+</head><body>
+<header>
+  <b>Python Start (Intro) — PS-L01: Hello, Computer!</b><br>
+  <small>Click Run. No install needed.</small>
+</header>
+
+<main class="grid">
+  <section class="card">
+    <h3 style="margin:0 0 8px 0;">Try It (Code)</h3>
+    <textarea id="code" spellcheck="false">print("Hello, class!")
+print("I can code!")
+</textarea><br><br>
+    <button id="runBtn" disabled>Run ▶</button>
+    <span id="status"><small>Loading Python…</small></span>
+    <h3>Output</h3>
+    <pre id="out"></pre>
+    <p><small>Back to <a href="../index.html">Lesson list</a></small></p>
+  </section>
+
+  <aside class="card">
+    <h3 style="margin:0 0 8px 0;">English + Coding (A1)</h3>
+    <b>Mini Story</b><br>
+    <small>
+      I am in the computer class.<br>
+      I see the screen.<br>
+      I write my first code.<br>
+      The computer reads my code.<br>
+      It shows words on the screen.<br>
+      I feel proud.
+    </small>
+    <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0">
+    <b>Word Bank</b><br>
+    <small>computer, class, screen, code, read, show, words, first, proud</small>
+    <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0">
+    <b>Speak</b><br>
+    <small>“My code prints ____.”</small>
+  </aside>
+</main>
+
+<script>
+let pyodide = null;
+const runBtn = document.getElementById("runBtn");
+const statusEl = document.getElementById("status");
+const outEl = document.getElementById("out");
+const codeEl = document.getElementById("code");
+
+function setStatus(s){ statusEl.innerHTML = "<small>"+s+"</small>"; }
+
+async function init() {
+  try {
+    pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/" });
+    runBtn.disabled = false;
+    setStatus("Ready ✅");
+  } catch(e) {
+    setStatus("Load error ❌");
+    outEl.textContent = String(e);
+  }
+}
+
+runBtn.addEventListener("click", async () => {
+  if(!pyodide) return;
+  runBtn.disabled = true;
+  setStatus("Running…");
+  outEl.textContent = "";
+
+  const userCode = codeEl.value;
+  pyodide.globals.set("USER_CODE", userCode);
+
+  const runner = `
+import sys, io, traceback
+_stdout = io.StringIO()
+_old = sys.stdout
+sys.stdout = _stdout
+try:
+    exec(USER_CODE, dict())
+except Exception:
+    traceback.print_exc()
+finally:
+    sys.stdout = _old
+_stdout.getvalue()
+`;
+  try {
+    const res = await pyodide.runPythonAsync(runner);
+    outEl.textContent = res;
+    setStatus("Done ✅");
+  } catch(e) {
+    outEl.textContent = String(e);
+    setStatus("Runtime error ❌");
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+init();
+</script>
+</body></html>
